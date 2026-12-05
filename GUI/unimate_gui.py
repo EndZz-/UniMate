@@ -1701,13 +1701,13 @@ class PromptSubTab(QWidget):
             self.bone_badge_lbl.setToolTip(
                 f"Sweet spot ({count} bones, 5–70): Matches UniMate's native training range for best animation quality."
             )
-        elif count <= 110:
+        elif count <= 90:
             self.bone_badge_lbl.setStyleSheet(
                 "background-color: #451a03; color: #facc15; border: 1px solid #ca8a04; "
                 "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
             )
             self.bone_badge_lbl.setToolTip(
-                f"Getting difficult ({count} bones, 71–110): Above UniMate's 70-bone sweet spot. "
+                f"Getting difficult ({count} bones, 71–90): Above UniMate's 70-bone sweet spot. "
                 f"Studio will auto-expand max_joints to {count + 1}, but simplifying to ≤70 bones is recommended."
             )
         else:
@@ -1722,8 +1722,8 @@ class PromptSubTab(QWidget):
                 )
             else:
                 self.bone_badge_lbl.setToolTip(
-                    f"Not recommended ({count} bones > 110): Very dense rig far outside UniMate's 5–70 bone training range. "
-                    f"Simplify rig to ≤70 bones for reliable results."
+                    f"Not recommended ({count} bones, 91+): Too dense for UniMate's 5–70 bone training range (may jitter/wiggle). "
+                    f"Simplify rig to ≤70 bones for best results."
                 )
 
     def _browse_source(self):

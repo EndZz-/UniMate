@@ -8,7 +8,7 @@ A sleek, dark-mode PySide6 desktop application for **UniMate** that streamlines 
 
 ### 1. Batch Text-to-Animation Studio (1–30 Prompts)
 - **Batch Queue (1–30 Animations):** Configure up to 30 distinct prompts in sub-tabs and generate them all in a single batch run with automatic tab focus switching and live console streaming.
-- **Traffic-Light Skeletal Bone Counter & `max_joints` Expansion:** Inspects `.glb` / `.gltf` rigs on selection and displays a color-coded bone badge — **Green** (`5–70` bones sweet spot), **Yellow** (`71–110` bones, getting difficult), and **Red** (`<5` or `>110` bones, not recommended) — while automatically expanding `max_joints` in `config.json` when needed.
+- **Traffic-Light Skeletal Bone Counter & `max_joints` Expansion:** Inspects `.glb` / `.gltf` rigs on selection and displays a color-coded bone badge — **Green** (`5–70` bones sweet spot), **Yellow** (`71–90` bones, getting difficult), and **Red** (`0–4` or `91+` bones, not recommended) — while automatically expanding `max_joints` in `config.json` when needed.
 - **Smart Rig Preprocessing Cache:** Reuses preprocessed Blender canonical rigs across batch jobs when the source `.glb` and rest rotation are unchanged.
 - **7 Per-Prompt Generation & Rig Controls (with Range Notes):**
   - **Guidance Strength (`1.0–15.0`):** Classifier-Free Guidance scale (`--cfg_scale`, default `5.0`).
