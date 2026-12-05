@@ -1,7 +1,7 @@
 """UniMate Studio GUI — Sleek Dark Mode Desktop App for animating 3D rigs with UniMate.
 
 Provides:
-1. Top-level 'Prompts & Batch Animation' tab with dynamic 1..10 sub-tabs (each with
+1. Top-level 'Prompts & Batch Animation' tab with dynamic 1..30 sub-tabs (each with
    source GLB, prompt text, destination directory, distinct file name, per-tab
    progress bar, and status log), plus auto-advancing tab focus during batch generation.
 2. Top-level 'Dependencies & Hardware' tab that runs automatic environment,
@@ -77,6 +77,8 @@ REQUIRED_GIT_FILES = [
     "unimate/models/factory.py",
 ]
 
+MAX_BATCH_PROMPTS = 30
+
 DEFAULT_PROMPTS = [
     ("An object walks forward.", "walk_anim"),
     ("An object runs forward.", "run_anim"),
@@ -88,6 +90,26 @@ DEFAULT_PROMPTS = [
     ("An object waves with its right arm.", "wave_anim"),
     ("An object squats and then stands up.", "squat_anim"),
     ("An object looks around cautiously.", "look_anim"),
+    ("An object walks backward slowly.", "walk_back_anim"),
+    ("An object jogs forward.", "jog_anim"),
+    ("An object sprints forward quickly.", "sprint_anim"),
+    ("An object crouches down and sneaks forward.", "sneak_anim"),
+    ("An object sidesteps to the left and then to the right.", "strafe_anim"),
+    ("An object lunges forward and attacks with its right arm.", "lunge_attack_anim"),
+    ("An object punches forward with its left hand and then its right hand.", "punch_combo_anim"),
+    ("An object kicks forward with its right leg.", "kick_anim"),
+    ("An object raises both arms in front of its body to block.", "block_anim"),
+    ("An object dodges quickly to the side.", "dodge_anim"),
+    ("An object steps backward as if hit and then regains balance.", "hit_react_anim"),
+    ("An object falls to the ground and lies still.", "death_anim"),
+    ("An object jumps forward with both legs.", "jump_fwd_anim"),
+    ("An object does a backflip in place.", "backflip_anim"),
+    ("An object stands still and breathes gently.", "idle_anim"),
+    ("An object claps both hands together in front of its chest.", "clap_anim"),
+    ("An object raises both arms above its head and cheers.", "cheer_anim"),
+    ("An object bends down to pick something up and stands back up.", "pickup_anim"),
+    ("An object sits down and rests.", "sit_anim"),
+    ("An object stretches its arms overhead and yawns.", "stretch_anim"),
 ]
 
 
@@ -1663,26 +1685,46 @@ class PromptSubTab(QWidget):
                 "border-radius: 4px; padding: 3px 8px; font-weight: 600;"
             )
             self.bone_badge_lbl.setToolTip("Select a valid .glb / .gltf rig to inspect bone count.")
-        elif count == 0:
+        elif count == 0 or count < 5:
             self.bone_badge_lbl.setStyleSheet(
                 "background-color: #450a0a; color: #f87171; border: 1px solid #dc2626; "
                 "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
             )
-            self.bone_badge_lbl.setToolTip("Warning: No skinned joints detected in this file.")
-        elif count > 71:
-            self.bone_badge_lbl.setStyleSheet(
-                "background-color: #172554; color: #38bdf8; border: 1px solid #2563eb; "
-                "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
-            )
             self.bone_badge_lbl.setToolTip(
-                f"Detected {count} bones (>71 default). UniMate Studio will automatically expand max_joints to {count + 1}."
+                f"Not recommended ({count} bones): UniMate requires at least 5 skinned bones."
             )
-        else:
+        elif count <= 70:
             self.bone_badge_lbl.setStyleSheet(
                 "background-color: #064e3b; color: #4ade80; border: 1px solid #059669; "
                 "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
             )
-            self.bone_badge_lbl.setToolTip(f"Detected {count} bones (within standard 71-bone budget).")
+            self.bone_badge_lbl.setToolTip(
+                f"Sweet spot ({count} bones, 5–70): Matches UniMate's native training range for best animation quality."
+            )
+        elif count <= 110:
+            self.bone_badge_lbl.setStyleSheet(
+                "background-color: #451a03; color: #facc15; border: 1px solid #ca8a04; "
+                "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
+            )
+            self.bone_badge_lbl.setToolTip(
+                f"Getting difficult ({count} bones, 71–110): Above UniMate's 70-bone sweet spot. "
+                f"Studio will auto-expand max_joints to {count + 1}, but simplifying to ≤70 bones is recommended."
+            )
+        else:
+            self.bone_badge_lbl.setStyleSheet(
+                "background-color: #450a0a; color: #f87171; border: 1px solid #dc2626; "
+                "border-radius: 4px; padding: 3px 8px; font-weight: 700;"
+            )
+            if count > 180:
+                self.bone_badge_lbl.setToolTip(
+                    f"Not recommended / unsupported ({count} bones > 180): Exceeds UniMate's hard 180-bone preprocessor limit. "
+                    f"Simplify rig to ≤70 bones."
+                )
+            else:
+                self.bone_badge_lbl.setToolTip(
+                    f"Not recommended ({count} bones > 110): Very dense rig far outside UniMate's 5–70 bone training range. "
+                    f"Simplify rig to ≤70 bones for reliable results."
+                )
 
     def _browse_source(self):
         path, _ = QFileDialog.getOpenFileName(
@@ -1877,16 +1919,16 @@ class UniMateStudioWindow(QMainWindow):
         layout.setContentsMargins(6, 6, 6, 6)
         layout.setSpacing(6)
 
-        # Top control bar: Number of Animations (1-10) + Sync Source button
+        # Top control bar: Number of Animations (1-30) + Sync Source button
         top_bar = QFrame()
         top_bar.setObjectName("ControlBar")
         top_row = QHBoxLayout(top_bar)
         top_row.setContentsMargins(10, 4, 10, 4)
 
-        lbl_count = QLabel("Number of Animations to Process (1–10):")
+        lbl_count = QLabel(f"Number of Animations to Process (1–{MAX_BATCH_PROMPTS}):")
         lbl_count.setStyleSheet("color: #e2e8f0; font-weight: 600; font-size: 12px; background: transparent;")
         self.anim_count_spin = QSpinBox()
-        self.anim_count_spin.setRange(1, 10)
+        self.anim_count_spin.setRange(1, MAX_BATCH_PROMPTS)
         self.anim_count_spin.setValue(1)
         self.anim_count_spin.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.anim_count_spin.setFixedWidth(70)
@@ -1910,12 +1952,13 @@ class UniMateStudioWindow(QMainWindow):
         # Dynamic Sub-Tabs container for Prompt 1..N
         self.prompt_sub_tabs = QTabWidget()
         self.prompt_sub_tabs.setObjectName("SubTabs")
+        self.prompt_sub_tabs.setUsesScrollButtons(True)
         layout.addWidget(self.prompt_sub_tabs, 1)
 
-        default_src = str(REPO_ROOT / "assets" / "my_rig.glb")
+        default_src = ""
         default_dest = str(REPO_ROOT / "outputs")
         self.sub_tab_widgets: List[PromptSubTab] = []
-        for i in range(10):
+        for i in range(MAX_BATCH_PROMPTS):
             w = PromptSubTab(i, default_src, default_dest)
             w.sample_prompts_requested.connect(self.show_sample_prompts_dock)
             self.sub_tab_widgets.append(w)
